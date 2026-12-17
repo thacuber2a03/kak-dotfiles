@@ -11,9 +11,13 @@ provide-module yue %§
 	add-highlighter shared/yue/double_string/base default-region fill string
 	add-highlighter shared/yue/double_string/interpolation region -recurse \{ \Q#{ \} fill meta
 
+	add-highlighter shared/yue/raw_string  region -match-capture   '\[(=*)\[' '\](=*)\]' fill string
+
 	add-highlighter shared/yue/code default-region group
 
 	add-highlighter shared/yue/code/ ref moon/code
+	remove-highlighter shared/moon/code/regex_\w+\h*(?=[\(!])_0:function
+	add-highlighter shared/yue/code/ regex (\w+)\h*!(?!=) 1:function
 	add-highlighter shared/yue/code/ regex (?<!\\)\b(global|as|close|const|default|macro|try|catch)\b 0:keyword
 	add-highlighter shared/yue/code/ regex (?<=\\)\b(and|break|class|continue|do|else(if)?|export|extends|for|from|if|import|in|local|not|or|return|switch|then|unless|using|when|while|with)\b 0:function
 	add-highlighter shared/yue/code/ regex ^\h*global\h+[\*^]\h*$ 0:meta
@@ -50,13 +54,18 @@ provide-module config-yue %§
 	require-module yue
 
 	define-command -docstring "
-		yue-preview <buffer>: compiles the yue code at <buffer> in a separate, scratch buffer;
-		uses the current buffer if <buffer> is unspecified
+		yue-preview [<lua-version>]: compiles the yue code at the current buffer
+		in a separate, scratch buffer. if <lua-version> is unspecified it is left
+		at the default value of your YueScript installation
 	" yue-preview -params 0..1 %{
 		evaluate-commands -save-regs 'a' %{
-			set-register a %val{buffile}
-			evaluate-commands %sh{ [ -n "$1" ] && printf %s "set-register a '$1'" }
-			fifo -name '*yue-preview*' yue -l -c -p %reg{a}
+			evaluate-commands %sh{
+				a=""
+				if [ -n "$1" ]; then
+					a="--target '$1'"
+				fi
+				printf %s\\n "fifo -name '*yue-preview*' yue -l -c -p $a $kak_buffile"
+			}
 			set-option buffer filetype lua
 			try ui-line-numbers-enable
 		}

@@ -53,6 +53,9 @@ provide-module fe %{
 
 	declare-option str-list fe_extra_word_chars \
 		'_' '+' '-' '*' '/' '@' '$' '%' '^' '&' '_' '=' '<' '>' '~' '.' ':'
+
+	declare-option str-list fe_static_words \
+		'nil' 'let' 'if' 'fn' 'mac' 'while' 'quote' 'and' 'or' 'do' 'cons' 'car' 'cdr' 'setcar' 'setcdr' 'list' 'not' 'is' 'atom' 'print'
 }
 
 hook global BufCreate .+\.(fe|c7) %{ set-option buffer filetype fe }
@@ -65,6 +68,7 @@ hook global WinSetOption filetype=fe %{
 	hook window ModeChange pop:insert:.* -group fe-indent fe-trim-indent
 	hook window InsertChar \n            -group fe-indent fe-indent-on-new-line
 
+	set-option buffer static_words %opt{fe_static_words}
 	set-option buffer extra_word_chars %opt{fe_extra_word_chars}
 
 	hook -once -always window WinSetOption filetype=.* %{ remove-hooks window fe-.+ }
@@ -76,8 +80,4 @@ hook -group fe-highlight global WinSetOption filetype=fe %{
 	hook -once -always window WinSetOption filetype=.* %{
 		remove-highlighter window/fe
 	}
-}
-
-hook global WinSetOption filetype=fe %{
-	set-option buffer indentwidth 0
 }

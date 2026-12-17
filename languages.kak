@@ -69,6 +69,7 @@ define-command -hidden config-enable-lsp-support -params 2 %{
 	if-not %opt{config_in_termux} %exp{
 		hook -group lsp-filetype-%arg{1} global BufSetOption filetype=%arg{1} %%{
 			set-option buffer lsp_servers '%arg{2}'
+			hook -once -always buffer BufSetOption filetype=.* %%{ unset-option buffer lsp_servers }
 		}
 	}
 }

@@ -11,6 +11,8 @@ set-option -add global ui_options \
 	terminal_padding_char=.       \
 	terminal_set_title=yes
 
+colorscheme flexoki_dark
+
 evaluate-commands %sh{
 	[ "$kak_opt_windowing_module" = kitty ] && exit
 
@@ -22,7 +24,7 @@ evaluate-commands %sh{
 		esac
 	fi
 
-	# printf %s\\n "set-option -add global ui_options terminal_cursor_native=yes"
+	printf %s\\n "set-option -add global ui_options terminal_cursor_native=yes"
 }
 
 hook global WinDisplay .* %{ set-option -add window ui_options "terminal_title=%val{buffile} - Kakoune" }
@@ -33,13 +35,21 @@ set-option global writemethod replace
 
 #############################################################################################################################################################################
 
-declare-option str filetype_info
+declare-option -hidden str config_filetype_info
+declare-option -hidden str config_lsp_info
 
-hook global WinSetOption filetype=     %{ set-option buffer filetype_info ""                                 }
-hook global WinSetOption filetype=(.+) %{ set-option buffer filetype_info "(ft %val{hook_param_capture_1}) " }
+hook -always global WinSetOption filetype=(.+) %{ set-option window config_filetype_info "(ft %val{hook_param_capture_1})" }
+hook -always global WinSetOption filetype=     %{ set-option window config_filetype_info ""                                }
+
+try %{
+	nop %opt{lsp_modeline}
+	hook -group custom-lsp-modeline -always global WinSetOption lsp_modeline_breadcrumbs=.+ %{
+		set-option buffer config_lsp_info "%opt{lsp_modeline_progress}%opt{lsp_modeline_message_requests}%opt{lsp_modeline_breadcrumbs}%opt{lsp_modeline_code_actions} │ "
+	}
+}
 
 set-option global modelinefmt \
-'{{context_info}} {{mode_info}} (%val{cursor_line}:%val{cursor_char_column}) │ %val{bufname} %opt{filetype_info}│ %val{client} [%val{session}] '
+'%opt{config_lsp_info}%val{client} [%val{session}] │ (%val{cursor_line}:%val{cursor_char_column}) {{mode_info}}{{context_info}} │ %val{bufname} %opt{config_filetype_info} '
 
 #############################################################################################################################################################################
 

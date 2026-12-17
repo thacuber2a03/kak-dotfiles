@@ -1,5 +1,5 @@
-declare-option -hidden str config_ui_line_numbers_separator ' ▏'
-declare-option -hidden str config_ui_line_numbers_cursor_separator ' 🯛'
+declare-option -hidden str config_ui_line_numbers_separator ' ▏ '
+declare-option -hidden str config_ui_line_numbers_cursor_separator ' 🯛 '
 
 # TODO: some kind of `or` expression
 if-not %opt{config_in_wayland} %{ if-not %opt{config_in_x11} %{

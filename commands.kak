@@ -91,7 +91,7 @@ define-command -docstring "
 }
 
 define-command -docstring "
-	enable-reading-mode: disables line numbers, whitespace highlighting
+	enable-reading-mode: disables line numbers
 	and the git diff gutter, and enables soft-wrapping
 " enable-reading-mode %{
 	try %{ ui-git-diff-disable     }

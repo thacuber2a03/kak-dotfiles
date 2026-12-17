@@ -18,7 +18,7 @@ define-command -override -hidden -docstring "
 	if %arg{1} %arg{3} %arg{2}
 }
 
-define-command -hidden config-fail -params .. 'fail config: %arg{@}'
+define-command -hidden config-fail -params .. %{ fail config: %arg{@} }
 
 ### logging
 
@@ -54,9 +54,10 @@ define-command -hidden config-try-source-directory -params 1 %{
 	config-log trace "sourcing directory '%arg{1}'"
 	set-option local config_current_source_directory "%opt{config_current_source_directory}/%arg{1}"
 	evaluate-commands %sh{
-		for f in "$kak_opt_config_current_source_directory"/*.kak; do
-			dir=${f##*"$kak_opt_config_current_source_directory"/}
-			printf %s\\n "config-try-source ${dir%.kak}" 
+		find "$kak_opt_config_current_source_directory" -maxdepth 1 -name '*.kak' -type f | sort | while IFS= read -r f; do
+			name=${f##*/}
+			name=${name%.kak}
+			printf "config-try-source '%s'\\n" "$name"
 		done
 	}
 	config-log trace "finished sourcing directory '%arg{1}'"

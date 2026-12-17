@@ -35,16 +35,19 @@ declare-option \
 define-command -docstring "
 	zig [subcommand] [--] [<arguments>]: zig wrapping helper
 	Available commands:
-		help
 		build
+		env
 		fetch
-		zen
+		help
+		targets
 		version
+		zen
 " zig -params 1.. %{
 	evaluate-commands %sh{
 		zig="$kak_opt_zig_command"
-		ansi='try %{ ansi-enable }' # support for kak-ansi
+		ansi='try ''ansi-enable''' # support for kak-ansi
 		jump='hook -group zig-hooks buffer NormalKey <ret> jump'
+		lang='set-option buffer filetype zig'
 
 		sub="$1"
 		shift
@@ -54,36 +57,41 @@ define-command -docstring "
 		fifo="fifo -name *zig-$sub* -scroll -- $zig $sub --color $color"
 
 		case "$sub" in
-		build)
-			printf "
-				%s %s
-				%s
-				%s
-			" "$fifo" "$*" "$ansi" "$jump"
-		;;
-		fetch)
-			"$zig" fetch "$@" 2>&1 | sed "s/'/''/g; s/^/echo '/; s/$/'/"
-		;;
-		help)
-			printf "%s %s\n" "$fifo" "$*"
-		;;
-		targets)
-			printf "
-				%s %s
-				set-option buffer filetype zig
-			" "$fifo" "$*"
+			build)
+				printf "
+					$fifo $*
+					$ansi
+					$jump
+				"
 			;;
-		version)
-			printf "echo '%s'\n" $("$zig" version)
+			env)
+				printf "
+					$fifo $*
+					$ansi
+					$lang
+				"
 			;;
-		zen)
-			printf "
-				%s %s
-				set-option buffer filetype markdown
-			" "$fifo" "$*"
+			fetch)
+				# yeah that's a bunch of replacements but idk how else to do it lol
+				"$zig" fetch "$@" 2>&1 | sed "s/'/''/g; s/^/echo '/; s/$/'/"
 			;;
-		*)
-			printf %s\\n "fail unknown command '''$sub'''"
+			help)
+				printf "$fifo $*"
+			;;
+			targets)
+				printf "
+					$fifo $*
+					$lang
+				"
+				;;
+			version) printf "echo '%s'\n" $("$zig" version) ;;
+			zen)
+				printf "
+					$fifo $*
+					set-option buffer filetype markdown
+				"
+			;;
+			*) printf "fail unknown command '''$sub'''"
 		esac
 	}
 }
@@ -92,6 +100,7 @@ complete-command zig shell-script-candidates %{
 	if [ "$kak_token_to_complete" = 0 ]; then
 		printf %s\\n \
 			build    \
+			env      \
 			fetch    \
 			help     \
 			targets  \

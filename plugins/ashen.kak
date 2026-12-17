@@ -5,7 +5,7 @@ try %{
 		printf %s\\n "fail"
 	}
 
-	colorscheme ashen
+	# colorscheme ashen
 	# set-face global LineNumberCursor Default
 	# set-face global PrimaryCursor Default
 	# set-face global PrimaryCursorEol Default
