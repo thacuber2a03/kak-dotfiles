@@ -100,6 +100,9 @@ define-command -docstring "
 	try %{ ui-wrap-enable          }
 }
 
-try %{
-	alias global repl-new niri-terminal-consume-right
-}
+hook -once -always global KakBegin .* %{ try %{
+	try %{ alias global repl-new niri-terminal-consume-right }
+	alias global ! fifo
+} catch %{
+	echo -debug "how come it still doesn't exist... (%val{error})"
+} }
