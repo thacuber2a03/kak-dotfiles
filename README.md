@@ -9,9 +9,8 @@ clone the repository as `~/.config/kak`. then, open Kakoune, run `bundle-install
 some other plugins do have extra files:
 
 - `kakoune-lsp` requires [`cargo`](https://www.rust-lang.org/learn/get-started)
-- anything Uiua-related requires installing [Uiua](https://uiua.org) itself
-- `languages/fennel.kak`'s format command requires installing [fnlfmt](https://git.sr.ht/~technomancy/fnlfmt)
 - `Encapsul8` has [`jq`](https://github.com/jqlang/jq) as an optional, but I recommend it
-- the linter for shell expansions and the `kakoune-shellcheck` plugin requires, well, [shellcheck](https://www.shellcheck.net/)
-- the system copy/paste bindings in Wayland require `wl-clipboard`, because of course :/
+- the linter for shell expansions and the `kakoune-shellcheck` plugin requires, well, [shellcheck](https://www.shellcheck.net/) (though, it's currently not working)
+- the system copy/paste bindings in Wayland require `wl-copy`/`wl-paste`
 - `kakoune-filetree` requires `tree` and `perl`
+- many of the language configurations require the respective programs; read each language configuration file to know
